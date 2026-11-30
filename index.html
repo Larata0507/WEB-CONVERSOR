@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Conversor de Unidades - Taller Física SENA</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    body {
+      background-color: #f0f4f8;
+      color: #1e293b;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .contenedor {
+      background: #ffffff;
+      width: 100%;
+      max-width: 500px;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    }
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 15px;
+    }
+    header h1 {
+      font-size: 1.6rem;
+      color: #0f172a;
+    }
+    header p {
+      font-size: 0.9rem;
+      color: #64748b;
+      margin-top: 4px;
+    }
+    .campo {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 16px;
+      width: 100%;
+    }
+    label {
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+      color: #334155;
+    }
+    select, input {
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 1rem;
+      background-color: #f8fafc;
+    }
+    select:focus, input:focus {
+      outline: none;
+      border-color: #2563eb;
+      background-color: #ffffff;
+    }
+    .fila-unidades {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+    }
+    #btn-intercambiar {
+      margin-bottom: 16px;
+      padding: 10px 14px;
+      background-color: #e2e8f0;
+      border: none;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+    #btn-intercambiar:hover {
+      background-color: #cbd5e1;
+    }
+    .btn-principal {
+      width: 100%;
+      padding: 12px;
+      background-color: #16a34a;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .btn-principal:hover {
+      background-color: #15803d;
+    }
+    .resultado-caja {
+      margin-top: 24px;
+      padding: 18px;
+      background-color: #f1f5f9;
+      border-left: 5px solid #16a34a;
+      border-radius: 8px;
+    }
+    .etiqueta-res {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #64748b;
+      font-weight: 700;
+    }
+    #resultado {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-top: 6px;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+  <main class="contenedor">
+    <header>
+      <h1>Conversor de Unidades</h1>
+      <p>Taller #1 Física — SENA</p>
+    </header>
+
+    <section class="formulario">
+      <div class="campo">
+        <label for="categoria">1. Seleccione la categoría:</label>
+        <select id="categoria">
+          <option value="longitud">Longitud</option>
+          <option value="area">Área</option>
+          <option value="volumen">Volumen</option>
+          <option value="masa">Masa</option>
+          <option value="velocidad">Velocidad</option>
+        </select>
+      </div>
+
+      <div class="campo">
+        <label for="valor">2. Ingrese el valor a convertir:</label>
+        <input type="number" id="valor" placeholder="Ej: 100" step="any">
+      </div>
+
+      <div class="fila-unidades">
+        <div class="campo">
+          <label for="unidad-origen">3. Unidad de origen:</label>
+          <select id="unidad-origen"></select>
+        </div>
+
+        <button type="button" id="btn-intercambiar" title="Intercambiar unidades">⇄</button>
+
+        <div class="campo">
+          <label for="unidad-destino">4. Unidad de destino:</label>
+          <select id="unidad-destino"></select>
+        </div>
+      </div>
+
+      <button type="button" id="btn-convertir" class="btn-principal">Convertir</button>
+    </section>
+
+    <section class="resultado-caja" aria-live="polite">
+      <span class="etiqueta-res">Resultado:</span>
+      <p id="resultado">Ingrese un valor para ver la conversión</p>
+    </section>
+  </main>
+
+  <script>
+    const unidadesPorCategoria = {
+      longitud: {
+        unidades: {
+          m: { nombre: "Metro (m)", factor: 1 },
+          cm: { nombre: "Centímetro (cm)", factor: 0.01 },
+          mm: { nombre: "Milímetro (mm)", factor: 0.001 },
+          km: { nombre: "Kilómetro (km)", factor: 1000 },
+          in: { nombre: "Pulgada (in)", factor: 0.0254 },
+          ft: { nombre: "Pie (ft)", factor: 0.3048 },
+          yd: { nombre: "Yarda (yd)", factor: 0.9144 },
+          mi: { nombre: "Milla (mi)", factor: 1609.344 }
+        }
+      },
+      area: {
+        unidades: {
+          m2: { nombre: "Metro cuadrado (m²)", factor: 1 },
+          cm2: { nombre: "Centímetro cuadrado (cm²)", factor: 0.0001 },
+          mm2: { nombre: "Milímetro cuadrado (mm²)", factor: 0.000001 },
+          km2: { nombre: "Kilómetro cuadrado (km²)", factor: 1000000 },
+          in2: { nombre: "Pulgada cuadrada (in²)", factor: 0.00064516 },
+          ft2: { nombre: "Pie cuadrado (ft²)", factor: 0.09290304 }
+        }
+      },
+      volumen: {
+        unidades: {
+          m3: { nombre: "Metro cúbico (m³)", factor: 1 },
+          cm3: { nombre: "Centímetro cúbico (cm³)", factor: 0.000001 },
+          mm3: { nombre: "Milímetro cúbico (mm³)", factor: 1e-9 },
+          ft3: { nombre: "Pie cúbico (ft³)", factor: 0.0283168466 },
+          in3: { nombre: "Pulgada cúbica (in³)", factor: 0.000016387064 }
+        }
+      },
+      masa: {
+        unidades: {
+          ton: { nombre: "Tonelada (Ton)", factor: 1000 },
+          kg: { nombre: "Kilogramo (kg)", factor: 1 },
+          g: { nombre: "Gramo (g)", factor: 0.001 },
+          lb: { nombre: "Libra (lb)", factor: 0.45359237 }
+        }
+      },
+      velocidad: {
+        unidades: {
+          kmh: { nombre: "Kilómetro por hora (km/h)", factor: 1 / 3.6 },
+          kms: { nombre: "Kilómetro por segundo (km/s)", factor: 1000 },
+          mh: { nombre: "Metro por hora (m/h)", factor: 1 / 3600 },
+          ms: { nombre: "Metro por segundo (m/s)", factor: 1 },
+          mlh: { nombre: "Milla por hora (ml/h)", factor: 0.44704 }
+        }
+      }
+    };
+
+    const selectCategoria = document.getElementById("categoria");
+    const selectOrigen = document.getElementById("unidad-origen");
+    const selectDestino = document.getElementById("unidad-destino");
+    const inputValor = document.getElementById("valor");
+    const btnConvertir = document.getElementById("btn-convertir");
+    const btnIntercambiar = document.getElementById("btn-intercambiar");
+    const textoResultado = document.getElementById("resultado");
+
+    function cargarUnidades() {
+      const unidades = unidadesPorCategoria[selectCategoria.value].unidades;
+      selectOrigen.innerHTML = "";
+      selectDestino.innerHTML = "";
+
+      Object.keys(unidades).forEach((clave, indice) => {
+        const op1 = document.createElement("option");
+        op1.value = clave;
+        op1.textContent = unidades[clave].nombre;
+        selectOrigen.appendChild(op1);
+
+        const op2 = document.createElement("option");
+        op2.value = clave;
+        op2.textContent = unidades[clave].nombre;
+        if (indice === 1) op2.selected = true;
+        selectDestino.appendChild(op2);
+      });
+
+      realizarConversion();
+    }
+
+    function realizarConversion() {
+      const valor = parseFloat(inputValor.value);
+      if (isNaN(valor)) {
+        textoResultado.textContent = "Ingrese un valor numérico válido.";
+        return;
+      }
+
+      const unidades = unidadesPorCategoria[selectCategoria.value].unidades;
+      const o = selectOrigen.value;
+      const d = selectDestino.value;
+
+      const resultadoFinal = (valor * unidades[o].factor) / unidades[d].factor;
+      const limpio = Number(resultadoFinal.toPrecision(8)).toString();
+
+      textoResultado.textContent = `${valor} ${unidades[o].nombre} = ${limpio} ${unidades[d].nombre}`;
+    }
+
+    selectCategoria.addEventListener("change", cargarUnidades);
+    selectOrigen.addEventListener("change", realizarConversion);
+    selectDestino.addEventListener("change", realizarConversion);
+    inputValor.addEventListener("input", realizarConversion);
+    btnConvertir.addEventListener("click", realizarConversion);
+
+    btnIntercambiar.addEventListener("click", () => {
+      const aux = selectOrigen.value;
+      selectOrigen.value = selectDestino.value;
+      selectDestino.value = aux;
+      realizarConversion();
+    });
+
+    cargarUnidades();
+  </script>
+</body>
+</html>
